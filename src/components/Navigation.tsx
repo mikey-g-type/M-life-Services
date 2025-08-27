@@ -14,8 +14,9 @@ const Navigation = () => {
 
   return (
     <nav className="bg-background/95 backdrop-blur-sm border-b border-border sticky top-0 z-50">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
+      <div className="container mx-auto px-4 relative" style={{background: 'linear-gradient(90deg, #fef7ed 0%, #ddd6fe 50%, #fef7ed 100%)', borderRadius: '0 0 20px 20px'}}>
+        <div className="absolute inset-0 opacity-20 bg-gradient-to-r from-orange-100 via-purple-100 to-blue-100 rounded-b-xl"></div>
+        <div className="flex items-center justify-between h-16 relative z-10">
           <Link to="/" className="text-2xl font-bold text-foreground">
             M-Life services
           </Link>
