@@ -161,7 +161,7 @@ const Index = () => {
       <section className="py-20 bg-gradient-hero">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-4xl font-bold text-primary-foreground mb-6">Ready to Get Started?</h2>
-          <p className="text-xl text-primary-foreground/90 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-primary-foreground/90 mb-8 max-w-2xl mx-auto font-extrabold">
             Join thousands of satisfied customers who trust us for their essential service needs
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
