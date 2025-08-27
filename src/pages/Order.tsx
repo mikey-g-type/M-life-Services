@@ -7,32 +7,39 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Droplets, Fuel, Sparkles, Bug } from "lucide-react";
-
 const Order = () => {
   const [selectedService, setSelectedService] = useState("");
-  
-  const services = [
-    { value: "water", label: "Water Delivery", icon: Droplets },
-    { value: "gas", label: "Gas Delivery", icon: Fuel },
-    { value: "cleaning", label: "House Cleaning", icon: Sparkles },
-    { value: "fumigation", label: "Fumigation", icon: Bug },
-  ];
-
+  const services = [{
+    value: "water",
+    label: "Water Delivery",
+    icon: Droplets
+  }, {
+    value: "gas",
+    label: "Gas Delivery",
+    icon: Fuel
+  }, {
+    value: "cleaning",
+    label: "House Cleaning",
+    icon: Sparkles
+  }, {
+    value: "fumigation",
+    label: "Fumigation",
+    icon: Bug
+  }];
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Handle form submission
     console.log("Order submitted");
   };
-
-  return (
-    <div className="min-h-screen bg-background">
+  return <div className="min-h-screen bg-background">
       <Navigation />
       
       <main className="container mx-auto px-4 py-8">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl mx-auto bg-sky-200 rounded-sm">
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-foreground mb-4">Order a Service</h1>
-            <p className="text-muted-foreground">Fill out the form below to request a service</p>
+            <p className="font-bold text-neutral-700">Fill out the form below to request a service 
+Use 24HRS for PM (19:00 for 7:00pm)</p>
           </div>
 
           <Card className="shadow-elegant">
@@ -48,14 +55,12 @@ const Order = () => {
                       <SelectValue placeholder="Select a service" />
                     </SelectTrigger>
                     <SelectContent>
-                      {services.map((service) => (
-                        <SelectItem key={service.value} value={service.value}>
+                      {services.map(service => <SelectItem key={service.value} value={service.value}>
                           <div className="flex items-center space-x-2">
                             <service.icon className="w-4 h-4" />
                             <span>{service.label}</span>
                           </div>
-                        </SelectItem>
-                      ))}
+                        </SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -73,20 +78,12 @@ const Order = () => {
 
                 <div className="space-y-2">
                   <Label htmlFor="address">Service Address</Label>
-                  <Textarea 
-                    id="address" 
-                    placeholder="Enter the complete address where service is needed"
-                    rows={3}
-                  />
+                  <Textarea id="address" placeholder="Enter the complete address where service is needed" rows={3} />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="details">Service Details</Label>
-                  <Textarea 
-                    id="details" 
-                    placeholder="Provide specific details about your service requirements"
-                    rows={4}
-                  />
+                  <Textarea id="details" placeholder="Provide specific details about your service requirements" rows={4} />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -121,8 +118,6 @@ const Order = () => {
           </Card>
         </div>
       </main>
-    </div>
-  );
+    </div>;
 };
-
 export default Order;
