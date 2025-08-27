@@ -16,8 +16,8 @@ const Navigation = () => {
     <nav className="bg-background/95 backdrop-blur-sm border-b border-border sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          <Link to="/" className="text-2xl font-bold text-primary">
-            LocalServices
+          <Link to="/" className="text-2xl font-bold text-primary-foreground">
+            M-Life services
           </Link>
           
           <div className="hidden md:flex items-center space-x-8">
