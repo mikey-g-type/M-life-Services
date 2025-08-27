@@ -69,9 +69,9 @@ const Index = () => {
         </div>
         <div className="relative container mx-auto px-4 text-center">
           <h1 className="text-5xl md:text-6xl font-bold text-primary-foreground mb-6">
-            Essential Services
+            Your Home, Our Care –
             <br />
-            <span className="text-secondary-foreground">Delivered Fast</span>
+            <span className="text-secondary-foreground">Every Drop, Every Flame, Every Shine</span>
           </h1>
           <p className="text-xl text-primary-foreground/90 mb-8 max-w-2xl mx-auto">
             Water, gas, cleaning, and fumigation services at your fingertips. 
