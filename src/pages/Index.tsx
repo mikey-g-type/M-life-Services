@@ -64,7 +64,7 @@ const Index = () => {
               Order Now
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
-            <Button variant="outline" size="lg" className="text-lg px-8 py-6 bg-white/10 border-white/30 text-primary-foreground hover:bg-white/20">
+            <Button variant="outline" size="lg" className="text-lg px-8 py-6 border-white/30 text-primary-foreground bg-amber-600 hover:bg-amber-500 rounded-sm text-left">
               Become a Provider
             </Button>
           </div>
