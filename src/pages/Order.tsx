@@ -38,8 +38,7 @@ const Order = () => {
         <div className="max-w-2xl mx-auto bg-sky-200 rounded-sm">
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-foreground mb-4">Order a Service</h1>
-            <p className="font-bold text-neutral-700">Fill out the form below to request a service 
-Use 24HRS for PM (19:00 for 7:00pm)</p>
+            <p className="font-bold text-neutral-700">Fill out the form below to request a service </p>
           </div>
 
           <Card className="shadow-elegant">
