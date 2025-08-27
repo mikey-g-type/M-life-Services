@@ -59,14 +59,8 @@ const Index = () => {
       <Navigation />
       
       {/* Hero Section */}
-      <section className="relative py-20 bg-gradient-hero overflow-hidden">
-        <div className="absolute inset-0 opacity-20">
-          <img 
-            src={heroImage} 
-            alt="Local services" 
-            className="w-full h-full object-cover"
-          />
-        </div>
+      <section className="relative py-20 overflow-hidden" style={{background: 'linear-gradient(135deg, #f8f5f0 0%, #207be6 35%, #8b5cf6 100%)'}}>
+        <div className="absolute inset-0 opacity-30 bg-gradient-to-br from-purple-400/20 via-blue-500/20 to-cream-100/20"></div>
         <div className="relative container mx-auto px-4 text-center">
           <h1 className="text-5xl md:text-6xl font-bold text-primary-foreground mb-6">
             Your Home, Our Care –
