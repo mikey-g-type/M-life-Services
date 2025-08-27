@@ -6,63 +6,51 @@ import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { Droplets, Fuel, Sparkles, Bug, MapPin, Clock, Star, ArrowRight } from "lucide-react";
 import heroImage from "@/assets/hero-services.jpg";
-
 const Index = () => {
   const navigate = useNavigate();
-
-  const services = [
-    {
-      icon: Droplets,
-      title: "Water Delivery",
-      description: "Fresh, clean water delivered to your doorstep within 30 minutes",
-    },
-    {
-      icon: Fuel,
-      title: "Gas Delivery",
-      description: "Safe and reliable gas cylinder delivery for your home or business",
-    },
-    {
-      icon: Sparkles,
-      title: "House Cleaning",
-      description: "Professional cleaning services for homes and offices",
-    },
-    {
-      icon: Bug,
-      title: "Fumigation",
-      description: "Expert pest control and fumigation services for a healthy environment",
-    },
-  ];
-
-  const recentOrders = [
-    {
-      service: "Water Delivery",
-      location: "Westlands, Nairobi",
-      time: "Delivered 15 min ago",
-      rating: 5,
-    },
-    {
-      service: "House Cleaning",
-      location: "Karen, Nairobi",
-      time: "Completed 1 hour ago",
-      rating: 5,
-    },
-    {
-      service: "Gas Delivery",
-      location: "Kilimani, Nairobi",
-      time: "Delivered 2 hours ago",
-      rating: 4,
-    },
-  ];
-
-  return (
-    <div className="min-h-screen bg-background">
+  const services = [{
+    icon: Droplets,
+    title: "Water Delivery",
+    description: "Fresh, clean water delivered to your doorstep within 30 minutes"
+  }, {
+    icon: Fuel,
+    title: "Gas Delivery",
+    description: "Safe and reliable gas cylinder delivery for your home or business"
+  }, {
+    icon: Sparkles,
+    title: "House Cleaning",
+    description: "Professional cleaning services for homes and offices"
+  }, {
+    icon: Bug,
+    title: "Fumigation",
+    description: "Expert pest control and fumigation services for a healthy environment"
+  }];
+  const recentOrders = [{
+    service: "Water Delivery",
+    location: "Westlands, Nairobi",
+    time: "Delivered 15 min ago",
+    rating: 5
+  }, {
+    service: "House Cleaning",
+    location: "Karen, Nairobi",
+    time: "Completed 1 hour ago",
+    rating: 5
+  }, {
+    service: "Gas Delivery",
+    location: "Kilimani, Nairobi",
+    time: "Delivered 2 hours ago",
+    rating: 4
+  }];
+  return <div className="min-h-screen bg-background">
       <Navigation />
       
       {/* Hero Section */}
-      <section className="relative py-20 overflow-hidden" style={{background: 'linear-gradient(135deg, #f8f5f0 0%, #207be6 35%, #8b5cf6 100%)'}}>
+      <section className="relative py-20 overflow-hidden" style={{
+      background: 'linear-gradient(135deg, #f8f5f0 0%, #207be6 35%, #8b5cf6 100%)'
+    }}>
         <div className="absolute inset-0 opacity-30 bg-gradient-to-br from-purple-400/20 via-blue-500/20 to-cream-100/20"></div>
         <div className="relative container mx-auto px-4 text-center">
-          <h1 className="text-5xl md:text-6xl font-bold text-primary-foreground mb-6">
+          <h1 className="text-5xl mb-6 font-bold text-emerald-200 md:text-6xl">
             Your Home, Our Care –
             <br />
             <span className="text-secondary-foreground">Every Drop, Every Flame, Every Shine</span>
@@ -72,20 +60,11 @@ const Index = () => {
             Connect with trusted local providers for quick, reliable service.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button 
-              variant="hero" 
-              size="lg" 
-              onClick={() => navigate("/order")}
-              className="text-lg px-8 py-6"
-            >
+            <Button variant="hero" size="lg" onClick={() => navigate("/order")} className="text-lg px-8 py-6">
               Order Now
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
-            <Button 
-              variant="outline" 
-              size="lg"
-              className="text-lg px-8 py-6 bg-white/10 border-white/30 text-primary-foreground hover:bg-white/20"
-            >
+            <Button variant="outline" size="lg" className="text-lg px-8 py-6 bg-white/10 border-white/30 text-primary-foreground hover:bg-white/20">
               Become a Provider
             </Button>
           </div>
@@ -103,15 +82,7 @@ const Index = () => {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {services.map((service, index) => (
-              <ServiceCard
-                key={index}
-                icon={service.icon}
-                title={service.title}
-                description={service.description}
-                onClick={() => navigate("/order")}
-              />
-            ))}
+            {services.map((service, index) => <ServiceCard key={index} icon={service.icon} title={service.title} description={service.description} onClick={() => navigate("/order")} />)}
           </div>
         </div>
       </section>
@@ -161,8 +132,7 @@ const Index = () => {
           </div>
           
           <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
-            {recentOrders.map((order, index) => (
-              <Card key={index} className="shadow-service hover:shadow-elegant transition-shadow duration-300">
+            {recentOrders.map((order, index) => <Card key={index} className="shadow-service hover:shadow-elegant transition-shadow duration-300">
                 <CardContent className="p-6">
                   <div className="flex justify-between items-start mb-3">
                     <h4 className="font-semibold text-foreground">{order.service}</h4>
@@ -182,8 +152,7 @@ const Index = () => {
                     </div>
                   </div>
                 </CardContent>
-              </Card>
-            ))}
+              </Card>)}
           </div>
         </div>
       </section>
@@ -196,26 +165,15 @@ const Index = () => {
             Join thousands of satisfied customers who trust us for their essential service needs
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button 
-              variant="hero" 
-              size="lg" 
-              onClick={() => navigate("/order")}
-              className="text-lg px-8 py-6 bg-white text-primary hover:bg-white/90"
-            >
+            <Button variant="hero" size="lg" onClick={() => navigate("/order")} className="text-lg px-8 py-6 bg-white text-primary hover:bg-white/90">
               Order Service Now
             </Button>
-            <Button 
-              variant="outline" 
-              size="lg"
-              className="text-lg px-8 py-6 bg-white/10 border-white/30 text-primary-foreground hover:bg-white/20"
-            >
+            <Button variant="outline" size="lg" className="text-lg px-8 py-6 bg-white/10 border-white/30 text-primary-foreground hover:bg-white/20">
               Learn More
             </Button>
           </div>
         </div>
       </section>
-    </div>
-  );
+    </div>;
 };
-
 export default Index;
