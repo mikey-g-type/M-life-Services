@@ -44,7 +44,9 @@ Use 24HRS for PM (19:00 for 7:00pm)</p>
 
           <Card className="shadow-elegant">
             <CardHeader>
-              <CardTitle>Service Request</CardTitle>
+              <CardTitle className="text-center text-3xl">Order a Service
+
+            </CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
