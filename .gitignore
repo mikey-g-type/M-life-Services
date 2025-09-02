@@ -1,65 +1,24 @@
-﻿# Windows system files
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-.BIN/
-
-# Windows folders
-AppData/
-Local Settings/
-Cookies/
-Recent/
-SendTo/
-Start Menu/
-Templates/
-Documents/My Music/
-Documents/My Pictures/
-Documents/My Videos/
-NetHood/
-PrintHood/
-
-# Temporary files
-*.tmp
+# Logs
+logs
 *.log
-*.bak
-*.swp
-*.swo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# Git internal files
-*.lock
+node_modules
+dist
+dist-ssr
+*.local
 
-# Visual Studio / IDE files
-.vs/
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
 *.suo
-*.user
-*.userosscache
-*.sln.docstates
-.idea/
-*.iml
-*.vscode/
-
-# Node.js / npm
-node_modules/
-npm-debug.log
-yarn-debug.log
-yarn-error.log
-
-# Python
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-
-# VirtualBox
-.VirtualBox/
-*.vbox
-*.vbox-prev
-
-# Android Studio / Emulator
-*.apk
-*.ap_
-*.dex
-*.class
-*.gradle
-*.iml
-/.android/
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
