@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "customer": "alice",
+    "provider": "bob",
+    "service": "Water Delivery",
+    "status": "Completed",
+    "date": "2025-08-27"
+  },
+  {
+    "id": 2,
+    "customer": "alice",
+    "provider": "bob",
+    "service": "Water Delivery",
+    "status": "Pending",
+    "date": "2025-08-28"
+  },
+  {
+    "id": 3,
+    "customer": "alice",
+    "provider": "bob",
+    "service": "Maid Service",
+    "status": "Pending",
+    "date": "2025-08-28"
+  }
+]

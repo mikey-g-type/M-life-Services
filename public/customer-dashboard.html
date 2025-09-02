@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Dashboard</title>
+<style>
+header {
+  background: linear-gradient(90deg,#635dff,#a8caff,#ffde7d);
+  padding: 14px;
+  color: #fff;
+  text-align: center;
+}
+.top-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin: 20px auto;
+  max-width: 1000px;
+}
+.card {
+  margin-bottom: 12px;
+  padding: 12px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.card h3 { margin:0; color:#635dff; }
+.rating-block { margin-top: 8px; }
+textarea, input, select {
+  width: 100%; margin-top:6px; padding:6px; border-radius:6px; border:1px solid #ccc;
+}
+button {
+  margin-top:6px; margin-right:4px;
+  padding:6px 10px; border:none; border-radius:6px;
+  background:#635dff; color:#fff; cursor:pointer;
+}
+button:hover { opacity:0.9; }
+#service-selection, #providers-list { margin: 20px auto; max-width: 1000px; }
+.provider-card { border:1px solid #ccc; padding:8px; border-radius:6px; margin-bottom:6px; background:#f7f7f7; }
+.time-container { display:flex; gap:6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Customer Dashboard</h1>
+</header>
+
+<div class="top-buttons">
+  <button onclick="window.location.href='index.html'">⬅ Back to Home</button>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<section id="service-selection">
+  <h2>Request a Service</h2>
+  <label for="service-type">Select Service:</label>
+  <select id="service-type" onchange="showProviders()">
+    <option value="">-- Select Service --</option>
+    <option value="Gas">Gas</option>
+    <option value="Water">Water</option>
+    <option value="Maid">Maid</option>
+    <option value="Fumigation">Fumigation</option>
+  </select>
+
+  <label for="service-date">Select Date:</label>
+  <input type="date" id="service-date">
+
+  <label for="service-time">Select Time:</label>
+  <select id="service-time">
+    <option value="">-- Select Time --</option>
+  </select>
+
+  <label for="customer-location">Your Location:</label>
+  <input type="text" id="customer-location" placeholder="Enter your location">
+</section>
+
+<section id="providers-list" style="display:none;">
+  <h2>Available Providers</h2>
+  <div id="providers-container"></div>
+</section>
+
+<section>
+  <h2>My Orders</h2>
+  <div id="orders"></div>
+</section>
+
+<script>
+const user = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+if(!user || user.role !== 'customer'){
+  alert('Please login as customer');
+  window.location.href='login.html';
+}
+
+function logout(){
+  localStorage.removeItem('loggedInUser');
+  window.location.href='login.html';
+}
+
+// Populate time select with 15-minute intervals
+const timeSelect = document.getElementById('service-time');
+for(let h=0; h<24; h++){
+  for(let m=0; m<60; m+=15){
+    let hour = h % 12 || 12;
+    let minute = m.toString().padStart(2,'0');
+    let ampm = h < 12 ? 'AM' : 'PM';
+    let value24 = `${h.toString().padStart(2,'0')}:${minute}`;
+    let display = `${hour}:${minute} ${ampm}`;
+    const option = document.createElement('option');
+    option.value = value24; // store 24h for easy processing
+    option.textContent = display;
+    timeSelect.appendChild(option);
+  }
+}
+
+function showProviders(){
+  const serviceType = document.getElementById('service-type').value;
+  const providersContainer = document.getElementById('providers-container');
+  providersContainer.innerHTML = '';
+  if(!serviceType){
+    document.getElementById('providers-list').style.display='none';
+    return;
+  }
+
+  const providers = JSON.parse(localStorage.getItem('users') || '[]')
+    .filter(p => p.role==='provider' && p.service===serviceType && p.registered);
+
+  if(providers.length===0){
+    providersContainer.innerHTML='<p>No providers available for this service.</p>';
+  } else {
+    providers.forEach(p=>{
+      const div = document.createElement('div');
+      div.className='provider-card';
+      div.innerHTML = `
+        <h3>${p.businessName}</h3>
+        <p>Service: ${p.service}</p>
+        <p>Phone: ${p.phone || 'N/A'}</p>
+        <p>Location: ${p.location || 'N/A'}</p>
+        <p>Bio: ${p.bio || ''}</p>
+        <button onclick="requestService('${p._id}')">Request Service</button>
+      `;
+      providersContainer.appendChild(div);
+    });
+  }
+  document.getElementById('providers-list').style.display='block';
+}
+
+function requestService(providerId){
+  const serviceType = document.getElementById('service-type').value;
+  const date = document.getElementById('service-date').value;
+  const time = document.getElementById('service-time').value;
+  const location = document.getElementById('customer-location').value;
+
+  if(!serviceType || !date || !time || !providerId || !location){
+    alert('Please fill all fields.');
+    return;
+  }
+
+  const scheduledAt = `${date} ${time}`;
+
+  let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+  const users = JSON.parse(localStorage.getItem('users') || '[]');
+  const provider = users.find(p=>p._id===providerId);
+
+  const order = {
+    _id: Date.now().toString(),
+    customerId: user._id || user.email,
+    customerName: user.name,
+    customerLocation: location,
+    providerId,
+    providerName: provider.businessName,
+    serviceType,
+    status: 'Requested',
+    scheduledAt,
+    hasRated: false
+  };
+
+  orders.push(order);
+  localStorage.setItem('orders', JSON.stringify(orders));
+
+  // Update provider requests
+  if(!provider.requests) provider.requests = [];
+  provider.requests.push({
+    orderId: order._id,
+    customerName: user.name,
+    customerLocation: location,
+    scheduledAt,
+    status: 'Requested'
+  });
+
+  // Save updated provider
+  const idx = users.findIndex(u=>u._id===providerId);
+  users[idx] = provider;
+  localStorage.setItem('users', JSON.stringify(users));
+
+  alert('Service requested successfully!');
+  loadOrders();
+}
+
+function loadOrders(){
+  const orders = JSON.parse(localStorage.getItem('orders') || '[]')
+    .filter(o => o.customerId === (user._id || user.email));
+  const container = document.getElementById('orders');
+  container.innerHTML = '';
+
+  if(orders.length===0){
+    container.innerHTML = '<p>No orders yet.</p>';
+    return;
+  }
+
+  orders.forEach(o => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<h3>${o.serviceType} — ${o.providerName}</h3>
+      <p>Status: <b>${o.status}</b></p>
+      <p>Scheduled At: ${o.scheduledAt}</p>
+      <p>Requested: ${new Date(Number(o._id)).toLocaleString()}</p>
+    `;
+
+    if(o.status==='Completed' && !o.hasRated){
+      card.innerHTML += `
+        <div class="rating-block">
+          <label>Rate (1-5):</label>
+          <select id="rate-${o._id}">
+            <option value="">--</option>
+            <option value="1">1</option><option value="2">2</option>
+            <option value="3">3</option><option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+          <textarea id="comment-${o._id}" placeholder="Write a review"></textarea>
+          <button onclick="submitRating('${o._id}')">Submit Rating</button>
+          <button onclick="fileComplaint('${o._id}')">File Complaint</button>
+        </div>
+      `;
+    }
+
+    container.appendChild(card);
+  });
+}
+
+function submitRating(orderId){
+  const stars = Number(document.getElementById('rate-'+orderId).value);
+  const comment = document.getElementById('comment-'+orderId).value;
+  if(!stars) return alert('Choose a rating');
+
+  let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+  const order = orders.find(o => o._id===orderId);
+  if(order){
+    order.hasRated = true;
+    order.rating = stars;
+    order.comment = comment;
+    localStorage.setItem('orders', JSON.stringify(orders));
+    alert('Thanks for your rating!');
+    loadOrders();
+  }
+}
+
+function fileComplaint(orderId){
+  const text = prompt('Describe your complaint:');
+  if(!text) return;
+  let complaints = JSON.parse(localStorage.getItem('complaints') || '[]');
+  complaints.push({ orderId, customerId:user._id, message:text });
+  localStorage.setItem('complaints', JSON.stringify(complaints));
+  alert('Complaint submitted.');
+}
+
+// Auto-refresh orders to show accept/reject updates
+loadOrders();
+setInterval(loadOrders, 5000);
+</script>
+</body>
+</html>

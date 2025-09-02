@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Provider Dashboard</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f0f2f5;margin:0;padding:0}
+header{background:linear-gradient(90deg,#635dff,#a8caff,#ffde7d);color:#fff;padding:14px;text-align:center}
+main{max-width:1000px;margin:20px auto;padding:0 10px}
+section{margin-top:16px}
+.card{background:#fff;padding:10px;border-radius:8px;margin-bottom:8px}
+button{padding:8px 12px;margin:4px;background:#2575fc;color:#fff;border:none;border-radius:6px;cursor:pointer}
+button:hover{background:#1a5cd9}
+input, select, textarea{width:100%;padding:8px;margin:6px 0;border:1px solid #ccc;border-radius:6px}
+</style>
+</head>
+<body>
+
+<header><h1>Provider Dashboard</h1></header>
+<main>
+<div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+  <button onclick="window.location.href='index.html'">⬅ Back to Home</button>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<section>
+  <h2>My Profile</h2>
+  <form id="profileForm">
+    <label>Business Name</label>
+    <input id="businessName" placeholder="Business Name">
+    <label>Service Type</label>
+    <select id="serviceType">
+      <option value="Maid">Maid</option>
+      <option value="Fumigation">Fumigation</option>
+      <option value="Water">Water</option>
+      <option value="Gas">Gas</option>
+    </select>
+    <label>Phone</label><input id="phone" placeholder="Phone">
+    <label>Location</label><input id="location" placeholder="Location">
+    <label>Bio</label><textarea id="bio" placeholder="Your bio"></textarea>
+    <button type="submit" id="saveBtn">Save Profile</button>
+    <button type="button" id="editBtn" style="display:none;" onclick="editProfile()">Edit Profile</button>
+    <button type="button" id="registerBtn" style="display:none;" onclick="registerService()">Register Service</button>
+  </form>
+</section>
+
+<section>
+  <h2>Incoming Requests</h2>
+  <div id="incoming"></div>
+</section>
+
+<section>
+  <h2>Accepted Jobs</h2>
+  <div id="acceptedJobs"></div>
+</section>
+
+<section>
+  <h2>Complaints</h2>
+  <div id="complaints"></div>
+</section>
+
+<section>
+  <h2>Ratings</h2>
+  <div id="ratings"></div>
+</section>
+
+<script>
+const user = JSON.parse(localStorage.getItem("loggedInUser")||"{}");
+if(!user || user.role!=='provider'){
+  alert('Login as provider'); window.location.href='login.html';
+}
+
+const profileForm = document.getElementById('profileForm');
+const saveBtn = document.getElementById('saveBtn');
+const editBtn = document.getElementById('editBtn');
+const registerBtn = document.getElementById('registerBtn');
+
+// Load provider profile
+function loadProfile(){
+  const users = JSON.parse(localStorage.getItem("users")||"[]");
+  const me = users.find(u=>u.email===user.email);
+  if(me){
+    document.getElementById('businessName').value = me.businessName||'';
+    document.getElementById('serviceType').value = me.service||'Maid';
+    document.getElementById('phone').value = me.phone||'';
+    document.getElementById('location').value = me.location||'';
+    document.getElementById('bio').value = me.bio||'';
+    saveBtn.style.display = me.businessName?'none':'inline-block';
+    editBtn.style.display = me.businessName?'inline-block':'none';
+    registerBtn.style.display = me.registered?'none':'inline-block';
+  }
+}
+
+// Save profile
+profileForm.addEventListener('submit', e=>{
+  e.preventDefault();
+  const users = JSON.parse(localStorage.getItem("users")||"[]");
+  const idx = users.findIndex(u=>u.email===user.email);
+  if(idx>=0){
+    users[idx].businessName = document.getElementById('businessName').value;
+    users[idx].service = document.getElementById('serviceType').value;
+    users[idx].phone = document.getElementById('phone').value;
+    users[idx].location = document.getElementById('location').value;
+    users[idx].bio = document.getElementById('bio').value;
+    localStorage.setItem("users", JSON.stringify(users));
+    alert('Profile saved!');
+    saveBtn.style.display='none';
+    editBtn.style.display='inline-block';
+    registerBtn.style.display = users[idx].registered?'none':'inline-block';
+  }
+});
+
+function editProfile(){
+  saveBtn.style.display='inline-block';
+  editBtn.style.display='none';
+}
+
+// Register service
+function registerService(){
+  const users = JSON.parse(localStorage.getItem("users")||"[]");
+  const idx = users.findIndex(u=>u.email===user.email);
+  if(idx<0) return;
+
+  const me = users[idx];
+  if(!me.businessName || !me.service){
+    alert("Please save your profile first!");
+    return;
+  }
+
+  const services = JSON.parse(localStorage.getItem("services")||"{}");
+  if(!services[me.service]) services[me.service] = [];
+  if(!services[me.service].some(p=>p.email===me.email)){
+    services[me.service].push({
+      email: me.email,
+      businessName: me.businessName,
+      phone: me.phone,
+      location: me.location,
+      bio: me.bio
+    });
+  }
+  localStorage.setItem("services", JSON.stringify(services));
+  users[idx].registered = true;
+  localStorage.setItem("users", JSON.stringify(users));
+  alert(`${me.service} service registered successfully!`);
+  registerBtn.style.display='none';
+}
+
+// Handle incoming requests
+function loadIncoming() {
+  const users = JSON.parse(localStorage.getItem('users') || '[]');
+  const me = users.find(u=>u.email===user.email);
+  const container = document.getElementById('incoming');
+  container.innerHTML = '';
+
+  const requests = me.requests || [];
+  if(requests.length === 0){
+    container.innerHTML = '<p>No incoming requests.</p>';
+    return;
+  }
+
+  requests.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <h3>${r.customerName}</h3>
+      <p>Location: ${r.customerLocation || 'N/A'}</p>
+      <p>Scheduled At: ${r.scheduledAt}</p>
+      <p>Status: <b>${r.status}</b></p>
+      <button onclick="respondRequest('${r.orderId}', 'Accepted')">Accept</button>
+      <button onclick="respondRequest('${r.orderId}', 'Rejected')">Reject</button>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// Accept/Reject request
+function respondRequest(orderId, response){
+  const users = JSON.parse(localStorage.getItem('users') || '[]');
+  const meIdx = users.findIndex(u=>u.email===user.email);
+  const me = users[meIdx];
+  const reqIdx = me.requests.findIndex(r=>r.orderId===orderId);
+  if(reqIdx>=0){
+    me.requests[reqIdx].status = response;
+
+    // Move accepted requests to acceptedJobs
+    if(response==='Accepted'){
+      if(!me.acceptedJobs) me.acceptedJobs = [];
+      const accepted = me.requests.splice(reqIdx, 1)[0]; // remove from requests
+      me.acceptedJobs.push(accepted);
+    } else if(response==='Rejected'){
+      me.requests.splice(reqIdx, 1); // remove rejected request
+    }
+
+    users[meIdx] = me;
+    localStorage.setItem('users', JSON.stringify(users));
+
+    // Update customer order status
+    let orders = JSON.parse(localStorage.getItem('orders')||'[]');
+    const orderIdx = orders.findIndex(o=>o._id===orderId);
+    if(orderIdx>=0){
+      orders[orderIdx].status = response;
+      localStorage.setItem('orders', JSON.stringify(orders));
+    }
+
+    alert(`Request ${response}`);
+    loadIncoming();
+    loadAcceptedJobs();
+  }
+}
+
+// Load accepted jobs
+function loadAcceptedJobs(){
+  const users = JSON.parse(localStorage.getItem('users') || '[]');
+  const me = users.find(u=>u.email===user.email);
+  const container = document.getElementById('acceptedJobs');
+  container.innerHTML = '';
+  const jobs = me.acceptedJobs || [];
+  if(jobs.length === 0){
+    container.innerHTML = '<p>No accepted jobs yet.</p>';
+    return;
+  }
+
+  jobs.forEach(job => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <h3>${job.customerName}</h3>
+      <p>Service: ${job.serviceType || 'N/A'}</p>
+      <p>Location: ${job.customerLocation || 'N/A'}</p>
+      <p>Scheduled At: ${job.scheduledAt}</p>
+      <p>Status: <b>${job.status}</b></p>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function loadComplaints(){
+  const complaints = JSON.parse(localStorage.getItem("complaints")||"[]");
+  const cDiv = document.getElementById('complaints');
+  cDiv.innerHTML = '';
+  complaints.forEach(c=>{
+    if(c.providerEmail===user.email){
+      const card = document.createElement('div');
+      card.className='card';
+      card.innerHTML = `<p>${c.message}</p>`;
+      cDiv.appendChild(card);
+    }
+  });
+}
+
+function loadRatings(){
+  const ratings = JSON.parse(localStorage.getItem("ratings")||"[]");
+  const rDiv = document.getElementById('ratings');
+  rDiv.innerHTML='';
+  ratings.forEach(r=>{
+    if(r.providerEmail===user.email){
+      const card = document.createElement('div');
+      card.className='card';
+      card.innerHTML=`<p>${r.customerName} rated ${r.stars}/5</p><p>${r.comment}</p>`;
+      rDiv.appendChild(card);
+    }
+  });
+}
+
+function logout(){
+  localStorage.removeItem('loggedInUser');
+  window.location.href='login.html';
+}
+
+// Initialize
+loadProfile();
+loadIncoming();
+loadAcceptedJobs();
+loadComplaints();
+loadRatings();
+setInterval(loadIncoming, 5000);
+</script>
+</body>
+</html>

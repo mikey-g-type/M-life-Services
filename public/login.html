@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login & Signup</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      width: 350px;
+      max-width: 100%;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .role-options {
+      display: flex;
+      justify-content: space-around;
+      margin: 10px 0;
+    }
+    .role-options label {
+      font-size: 14px;
+      color: #444;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #2575fc;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #1a5cd9;
+    }
+    .toggle-link {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+    .toggle-link a {
+      color: #2575fc;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .back-home {
+      text-align: center;
+      margin-top: 15px;
+    }
+    .back-home a {
+      color: #333;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" id="form-container">
+  <!-- Login Form -->
+  <div id="login-form">
+    <h2>Login</h2>
+    <input type="email" id="login-email" placeholder="Email" required>
+    <input type="password" id="login-password" placeholder="Password" required>
+    <button onclick="login()">Login</button>
+    <div class="toggle-link">
+      <p>Don’t have an account? <a href="#" onclick="showSignup()">Sign Up</a></p>
+    </div>
+    <div class="back-home">
+      <a href="index.html">← Back to Home</a>
+    </div>
+  </div>
+
+  <!-- Signup Form -->
+  <div id="signup-form" style="display: none;">
+    <h2>Sign Up</h2>
+    <input type="text" id="signup-name" placeholder="Full Name" required>
+    <input type="email" id="signup-email" placeholder="Email" required>
+    <input type="password" id="signup-password" placeholder="Password" required>
+
+    <!-- Choose Role -->
+    <div class="role-options">
+      <label><input type="radio" name="role" value="customer" checked onclick="toggleServiceSelection()"> Customer</label>
+      <label><input type="radio" name="role" value="provider" onclick="toggleServiceSelection()"> Provider</label>
+    </div>
+
+    <!-- Provider Service Dropdown -->
+    <div id="provider-services" style="display: none;">
+      <select id="service-choice">
+        <option value="">-- Select Service --</option>
+        <option value="Gas">Gas</option>
+        <option value="Water">Water</option>
+        <option value="Maid">Maid</option>
+        <option value="Fumigation">Fumigation</option>
+      </select>
+    </div>
+
+    <button onclick="signup()">Sign Up</button>
+    <div class="toggle-link">
+      <p>Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
+    </div>
+    <div class="back-home">
+      <a href="index.html">← Back to Home</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function showSignup() {
+  document.getElementById('login-form').style.display = 'none';
+  document.getElementById('signup-form').style.display = 'block';
+}
+
+function showLogin() {
+  document.getElementById('signup-form').style.display = 'none';
+  document.getElementById('login-form').style.display = 'block';
+}
+
+function toggleServiceSelection() {
+  const role = document.querySelector('input[name="role"]:checked').value;
+  document.getElementById('provider-services').style.display = (role === 'provider') ? 'block' : 'none';
+}
+
+function signup() {
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  const role = document.querySelector('input[name="role"]:checked').value;
+  const service = document.getElementById('service-choice').value;
+
+  if (!name || !email || !password || !role || (role==='provider' && !service)) {
+    alert("Please fill all required fields!");
+    return;
+  }
+
+  let user = { name, email, password, role };
+  if (role === "provider") {
+    user.serviceType = service;   // matches dashboard
+    user._id = Date.now().toString(); // temp ID for dashboard
+  }
+
+  let users = [];
+  try { users = JSON.parse(localStorage.getItem("users")) || []; } catch(e){ users=[]; }
+  users.push(user);
+  localStorage.setItem("users", JSON.stringify(users));
+
+  alert("Signup successful as " + role + (role === "provider" ? " (" + service + ")" : ""));
+  showLogin();
+}
+
+function login() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  let users = [];
+  try { users = JSON.parse(localStorage.getItem("users")) || []; } catch(e){ users=[]; }
+
+  const user = users.find(u => u.email === email && u.password === password);
+  if (user) {
+    localStorage.setItem("loggedInUser", JSON.stringify(user));
+    alert("Login successful as " + user.role + (user.role === "provider" ? " (" + (user.serviceType||'') + ")" : ""));
+
+    if(user.role === 'provider') window.location.href='provider-dashboard.html';
+    else if(user.role === 'customer') window.location.href='customer-dashboard.html';
+    else window.location.href='index.html';
+  } else {
+    alert("Invalid email or password");
+  }
+}
+</script>
+</body>
+</html>
