@@ -1,0 +1,11 @@
+# Ignore backend folder
+backend/
+
+# Ignore server entry point
+server.js
+
+# Ignore environment files
+.env
+
+# Optionally ignore node_modules if you don’t want them uploaded
+node_modules/
