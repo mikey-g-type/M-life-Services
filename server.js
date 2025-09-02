@@ -1,13 +1,20 @@
-const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
-const bodyParser = require('body-parser');
-const jwt = require('jsonwebtoken');
+// server.js (ES module version)
 
-// Load routes
-const orderRoutes = require('./routes/orders');
-const ratingRoutes = require('./routes/ratings');
-const supportRoutes = require('./routes/support');
+import express from 'express';
+import mongoose from 'mongoose';
+import cors from 'cors';
+import bodyParser from 'body-parser';
+import jwt from 'jsonwebtoken';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+// Import routes
+import orderRoutes from './routes/orders.js';
+import ratingRoutes from './routes/ratings.js';
+import supportRoutes from './routes/support.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 
@@ -34,12 +41,21 @@ app.use('/api/orders', auth, orderRoutes);
 app.use('/api/ratings', auth, ratingRoutes);
 app.use('/api/support', auth, supportRoutes);
 
-// Connect DB & start
-mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost/mlife', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-}).then(()=>{
-  console.log("MongoDB connected");
-  const PORT = process.env.PORT || 3000;
-  app.listen(PORT, ()=> console.log(`Server running on http://localhost:${PORT}`));
-}).catch(err=>console.error(err));
+// Serve static frontend files if needed (optional)
+app.use(express.static(path.join(__dirname, '/')));
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// Connect to MongoDB & start server
+mongoose
+  .connect(process.env.MONGO_URI || 'mongodb://localhost/mlife', {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+  })
+  .then(() => {
+    console.log('MongoDB connected');
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  })
+  .catch(err => console.error(err));
